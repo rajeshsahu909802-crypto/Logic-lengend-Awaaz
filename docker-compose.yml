@@ -1,0 +1,35 @@
+services:
+  awaaz-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: awaaz_fullstack_app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      MONGODB_URI: mongodb://mongodb:27017/awaaz_healthcare
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      JWT_SECRET: ${JWT_SECRET:-awaaz-production-jwt-secret-key}
+      ADMIN_PASSCODE: ${ADMIN_PASSCODE:-}
+    volumes:
+      - awaaz_app_data:/app/server/data
+    depends_on:
+      - mongodb
+
+  mongodb:
+    image: mongo:7.0
+    container_name: awaaz_mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: awaaz_healthcare
+    volumes:
+      - awaaz_mongo_data:/data/db
+
+volumes:
+  awaaz_mongo_data:
+  awaaz_app_data:
