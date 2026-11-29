@@ -15,6 +15,7 @@ import {
 import { useAwaaz } from '../context/AwaazContext.tsx';
 import { ClinicInfo, DoctorInfo, DoctorSlot, awaazApi } from '../services/api.ts';
 import { BookingModal } from '../components/BookingModal.tsx';
+import { DoctorAvatar } from '../components/DoctorAvatar.tsx';
 
 const SPECIALIZATIONS = [
   'ALL',
@@ -331,24 +332,15 @@ export function ClinicsDiscoveryPage() {
 
                         {/* Doctor Name, Specialty & Session Fee */}
                         <div className="flex items-center gap-4">
-                          <div
-                            className={`w-16 h-16 rounded-2xl flex items-center justify-center font-bold text-xl font-display shrink-0 ${
-                              isSelectedDoc
-                                ? 'bg-white/20 text-white border border-white/30'
-                                : 'bg-teal-50 text-teal-800 border border-teal-200'
-                            }`}
-                          >
-                            {doctor.name
-                              .replace('Dr.', '')
-                              .trim()
-                              .split(' ')
-                              .map((n) => n[0])
-                              .join('')
-                              .slice(0, 2)}
-                          </div>
+                          <DoctorAvatar
+                            name={doctor.name}
+                            specialization={doctor.specialization}
+                            size="lg"
+                            inverted={isSelectedDoc}
+                          />
                           <div>
                             <div
-                              className={`text-xs font-medium ${
+                              className={`text-xs font-semibold ${
                                 isSelectedDoc ? 'text-teal-100' : 'text-teal-700'
                               }`}
                             >
@@ -357,7 +349,7 @@ export function ClinicsDiscoveryPage() {
                             <h3 className="text-2xl font-bold font-display leading-tight">
                               {doctor.name}
                             </h3>
-                            <div className="flex items-center gap-3 mt-1">
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
                               <span className="text-base font-mono font-bold tabular-nums">
                                 ₹{doctor.consultationFee}/session
                               </span>
@@ -433,7 +425,7 @@ export function ClinicsDiscoveryPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-base font-bold text-slate-900 font-display">
-                    Symptom & Condition Quick Match
+                    Symptom &amp; Condition Quick Match
                   </h3>
                   <p className="text-xs text-slate-500">
                     Tap a common consultation reason to filter matching specialists
@@ -491,15 +483,11 @@ export function ClinicsDiscoveryPage() {
                     ID: {activeDoctor.id.toUpperCase()} · Fee: ₹{activeDoctor.consultationFee}
                   </div>
                 </div>
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white font-bold text-xl flex items-center justify-center font-display shrink-0 shadow-xs">
-                  {activeDoctor.name
-                    .replace('Dr.', '')
-                    .trim()
-                    .split(' ')
-                    .map((n) => n[0])
-                    .join('')
-                    .slice(0, 2)}
-                </div>
+                <DoctorAvatar
+                  name={activeDoctor.name}
+                  specialization={activeDoctor.specialization}
+                  size="lg"
+                />
               </div>
 
               {/* ECG Heartbeat Line & Rating Pill matching Screenshot 2 */}

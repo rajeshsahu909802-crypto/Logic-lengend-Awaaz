@@ -19,6 +19,8 @@ import {
   Sparkles,
   CalendarPlus,
   Home,
+  UserPlus,
+  LogIn,
 } from 'lucide-react';
 import { useAwaaz } from '../context/AwaazContext.tsx';
 import {
@@ -34,6 +36,14 @@ import {
   AppointmentInfo,
 } from '../services/api.ts';
 import { BookingModal, downloadAppointmentIcs } from '../components/BookingModal.tsx';
+import { DoctorAvatar } from '../components/DoctorAvatar.tsx';
+import {
+  HeartVitalsPillarIcon,
+  StethoscopeConsultPillarIcon,
+  AppleNutritionPillarIcon,
+  LotusWellnessPillarIcon,
+  RadialWellnessGauge,
+} from '../components/SuperAppPillarIcons.tsx';
 
 const STATE_LABELS: Record<
   ConversationMachineState,
@@ -136,6 +146,8 @@ export function VoiceHomePage() {
   const {
     language,
     setLanguage,
+    user,
+    openAuthModal,
     clinics,
     appointments,
     refreshAppointments,
@@ -582,17 +594,51 @@ export function VoiceHomePage() {
           </div>
 
           {/* Center AI VOICE ASSISTANT Hero matching Screenshot 1 */}
-          <div className="relative z-10 my-8 flex flex-col items-center text-center">
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-wider text-white font-display leading-tight">
+          <div className="relative z-10 my-6 flex flex-col items-center text-center">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-[11px] font-bold tracking-widest text-sky-300 uppercase mb-3">
+              <Sparkles className="w-3 h-3 text-sky-400" />
+              <span>Voice-First Healthcare AI · Hindi · English · Hinglish</span>
+            </span>
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-wider text-white font-display leading-tight drop-shadow-[0_2px_18px_rgba(56,189,248,0.35)]">
               AI VOICE
               <br />
               ASSISTANT
             </h1>
 
+            {/* 6-Step Visual State Machine Progress Strip */}
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5 px-2">
+              {(
+                [
+                  { key: 'IDLE', label: '1. Ready' },
+                  { key: 'LISTENING', label: '2. Listening' },
+                  { key: 'PROCESSING', label: '3. AI Parsing' },
+                  { key: 'SPEAKING', label: '4. Speaking' },
+                  { key: 'WAITING_FOR_CONFIRMATION', label: '5. Confirm' },
+                  { key: 'BOOKED', label: '6. Booked' },
+                ] as const
+              ).map((step) => {
+                const isCurrent =
+                  machineState === step.key ||
+                  (step.key === 'BOOKED' && machineState === 'BOOKING');
+                return (
+                  <span
+                    key={step.key}
+                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold transition-all ${
+                      isCurrent
+                        ? 'bg-sky-400 text-slate-950 shadow-[0_0_12px_rgba(56,189,248,0.8)] scale-105'
+                        : 'bg-slate-900/80 text-slate-400 border border-slate-800'
+                    }`}
+                  >
+                    {step.label}
+                  </span>
+                );
+              })}
+            </div>
+
             {/* Glowing Cyan Equalizer Waveform Bars */}
             <div
               aria-hidden="true"
-              className="h-28 flex items-center justify-center gap-2 sm:gap-2.5 my-7 px-4"
+              className="h-28 flex items-center justify-center gap-2 sm:gap-2.5 my-6 px-4"
             >
               {WAVE_BAR_HEIGHTS.map((heightPct, idx) => {
                 const isActive =
@@ -609,7 +655,7 @@ export function VoiceHomePage() {
                     }}
                     className={`w-1.5 sm:w-2 rounded-full transition-all duration-300 ${
                       isActive
-                        ? 'bg-gradient-to-t from-sky-500 via-cyan-400 to-sky-300 shadow-[0_0_14px_rgba(56,189,248,0.85)] animate-voice-wave'
+                        ? 'bg-gradient-to-t from-sky-500 via-cyan-300 to-white shadow-[0_0_16px_rgba(56,189,248,0.95)] animate-voice-wave'
                         : 'bg-sky-500/60 shadow-[0_0_8px_rgba(56,189,248,0.35)]'
                     }`}
                   />
@@ -618,33 +664,44 @@ export function VoiceHomePage() {
             </div>
 
             {/* Status Headline ("Listening...") */}
-            <div className="space-y-1.5 mb-6">
-              <div className="text-xl sm:text-2xl font-medium text-sky-100 tracking-wide font-display">
+            <div className="space-y-1.5 mb-7">
+              <div className="text-xl sm:text-2xl font-semibold text-sky-100 tracking-wide font-display">
                 {currentStateInfo.shortStatus}
               </div>
               <div className="text-xs font-mono text-sky-400/90">
                 {language === 'hi-IN' ? currentStateInfo.hi : currentStateInfo.en}
               </div>
               {latestAssistantTurn && (
-                <p className="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto pt-1 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-200 max-w-lg mx-auto pt-1.5 leading-relaxed bg-slate-900/60 border border-slate-800/90 px-4 py-2.5 rounded-2xl">
                   “{latestAssistantTurn.text}”
                 </p>
               )}
             </div>
 
-            {/* Circular Glowing Blue Microphone Button */}
-            <div className="relative flex items-center justify-center">
-              {machineState === 'LISTENING' && (
-                <div className="absolute -inset-4 rounded-full bg-sky-400/25 animate-ping pointer-events-none" />
-              )}
+            {/* Circular Glowing Blue Microphone Button with Concentric Sonar Rings */}
+            <div className="relative flex items-center justify-center my-1">
+              <div
+                className={`absolute -inset-6 rounded-full border pointer-events-none transition-all duration-500 ${
+                  machineState === 'LISTENING'
+                    ? 'border-red-400/40 bg-red-500/10 animate-ping'
+                    : 'border-sky-400/20 bg-sky-400/5 animate-pulse-ring'
+                }`}
+              />
+              <div
+                className={`absolute -inset-3 rounded-full border pointer-events-none transition-all duration-300 ${
+                  machineState === 'LISTENING'
+                    ? 'border-red-400/60 bg-red-500/15'
+                    : 'border-sky-400/35 bg-sky-500/10'
+                }`}
+              />
               <button
                 type="button"
                 onClick={toggleMicrophone}
                 aria-label={machineState === 'LISTENING' ? 'Stop listening' : 'Start speaking'}
-                className={`relative z-10 w-20 h-20 sm:w-24 sm:h-24 rounded-full flex flex-col items-center justify-center transition-transform active:scale-95 cursor-pointer border-2 ${
+                className={`relative z-10 w-20 h-20 sm:w-24 sm:h-24 rounded-full flex flex-col items-center justify-center transition-all active:scale-95 cursor-pointer border-2 ${
                   machineState === 'LISTENING'
-                    ? 'bg-red-600 border-red-400 text-white shadow-[0_0_32px_rgba(239,68,68,0.75)]'
-                    : 'bg-gradient-to-b from-sky-400 to-blue-600 border-sky-300 text-white shadow-[0_0_32px_rgba(56,189,248,0.65)] hover:from-sky-300 hover:to-blue-500'
+                    ? 'bg-gradient-to-b from-red-500 to-red-700 border-red-300 text-white shadow-[0_0_40px_rgba(239,68,68,0.85)]'
+                    : 'bg-gradient-to-b from-sky-400 via-sky-500 to-blue-600 border-sky-200 text-white shadow-[0_0_40px_rgba(56,189,248,0.75)] hover:from-sky-300 hover:to-blue-500 hover:scale-105'
                 }`}
               >
                 {machineState === 'LISTENING' ? (
@@ -781,15 +838,11 @@ export function VoiceHomePage() {
 
               {/* Elevated White Doctor Details Card */}
               <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 text-left flex items-start gap-3.5">
-                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-teal-600 to-sky-700 text-white font-bold text-base flex items-center justify-center shrink-0 font-display">
-                  {latestBookedAppt.doctorName
-                    .replace('Dr.', '')
-                    .trim()
-                    .split(' ')
-                    .map((n) => n[0])
-                    .join('')
-                    .slice(0, 2)}
-                </div>
+                <DoctorAvatar
+                  name={latestBookedAppt.doctorName}
+                  specialization={latestBookedAppt.specialization}
+                  size="md"
+                />
                 <div className="space-y-1 min-w-0 flex-1">
                   <div className="text-sm text-slate-900 truncate">
                     <strong className="font-bold">{latestBookedAppt.doctorName}</strong>{' '}
@@ -983,6 +1036,169 @@ export function VoiceHomePage() {
         </section>
       </div>
 
+      {/* SECTION 1.5: HEALTH & WELLNESS SUPER APP SHOWCASE + HEALTH GUIDE PLAN + USER REGISTER/LOGIN HUB (Matching image_5043f269.png) */}
+      <section className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-sky-100/95 via-teal-50/90 to-emerald-100/90 border border-teal-200/80 shadow-lg p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-teal-900/10 pb-5">
+          <div>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-900/10 text-teal-900 text-xs font-extrabold tracking-wider uppercase mb-2">
+              <Sparkles className="w-3.5 h-3.5 text-teal-700" />
+              <span>All-In-One Health & Wellness Ecosystem</span>
+            </div>
+            <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 font-display">
+              Health & Wellness{' '}
+              <span className="bg-gradient-to-r from-teal-800 via-sky-700 to-emerald-700 bg-clip-text text-transparent">
+                SUPER APP
+              </span>
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-700 mt-1 max-w-2xl">
+              {language === 'hi-IN'
+                ? 'डॉक्टर अपॉइंटमेंट के साथ-साथ अपना दैनिक हार्ट रेट, नींद, भारतीय डाइट हेल्थ गाइड प्लान और प्राणायाम ट्रैक करें।'
+                : 'Complete daily health vitals tracking, bilingual Indian Health Guide & Diet Plans, guided Pranayama breathing, and user account management.'}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            {!user ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => openAuthModal('LOGIN')}
+                  className="px-4 py-2.5 rounded-2xl bg-white hover:bg-teal-50 text-teal-900 border border-teal-200 text-xs font-bold shadow-2xs transition-all inline-flex items-center gap-1.5 min-h-[42px]"
+                >
+                  <LogIn className="w-3.5 h-3.5 text-teal-700" />
+                  <span>User Login</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openAuthModal('REGISTER')}
+                  className="px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-2xs transition-all inline-flex items-center gap-1.5 min-h-[42px]"
+                >
+                  <UserPlus className="w-3.5 h-3.5" />
+                  <span>User Register</span>
+                </button>
+              </>
+            ) : (
+              <Link
+                to="/dashboard"
+                className="px-4 py-2.5 rounded-2xl bg-white text-teal-900 border border-teal-200 text-xs font-bold shadow-2xs inline-flex items-center gap-1.5 min-h-[42px]"
+              >
+                <User className="w-3.5 h-3.5 text-teal-700" />
+                <span>{user.name} · My Account</span>
+              </Link>
+            )}
+
+            <Link
+              to="/wellness"
+              className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-teal-700 to-emerald-600 hover:from-teal-800 hover:to-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-all inline-flex items-center gap-2 min-h-[42px]"
+            >
+              <span>Open Full Super App & Health Guide Plan</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+
+        {/* 4 Signature Glossy Rounded-Square Super App Pillar Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <Link
+            to="/wellness"
+            className="group bg-white/90 hover:bg-white backdrop-blur-md border border-white rounded-3xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4"
+          >
+            <div className="flex items-center gap-3.5">
+              <HeartVitalsPillarIcon className="w-14 h-14 group-hover:scale-105 transition-transform" />
+              <div>
+                <span className="text-[10px] font-mono font-bold text-rose-600 uppercase">
+                  PILLAR 01 · VITALS
+                </span>
+                <h3 className="text-base font-extrabold text-slate-900 font-display">
+                  Heart & Sleep Tracker
+                </h3>
+              </div>
+            </div>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Live 72 BPM ECG waveform, 5,484 daily steps counter, calorie burn, and 88% deep REM sleep ring.
+            </p>
+            <span className="text-xs font-bold text-rose-600 inline-flex items-center gap-1">
+              <span>Track Daily Vitals</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </span>
+          </Link>
+
+          <Link
+            to="/wellness"
+            className="group bg-gradient-to-br from-[#134E5E] to-[#0D7377] text-white rounded-3xl p-5 shadow-md hover:shadow-lg transition-all flex flex-col justify-between gap-3"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <StethoscopeConsultPillarIcon className="w-12 h-12 group-hover:scale-105 transition-transform" />
+                <div>
+                  <span className="text-[10px] font-mono font-bold text-teal-200 uppercase">
+                    PILLAR 02 · SCORE
+                  </span>
+                  <h3 className="text-base font-extrabold text-white font-display">
+                    92% Vital Gauge
+                  </h3>
+                </div>
+              </div>
+            </div>
+            <div className="py-1">
+              <RadialWellnessGauge score={92} size={118} />
+            </div>
+            <span className="text-xs font-bold text-teal-200 inline-flex items-center gap-1">
+              <span>View Radial Wellness Score</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </span>
+          </Link>
+
+          <Link
+            to="/wellness"
+            className="group bg-white/90 hover:bg-white backdrop-blur-md border border-white rounded-3xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4"
+          >
+            <div className="flex items-center gap-3.5">
+              <AppleNutritionPillarIcon className="w-14 h-14 group-hover:scale-105 transition-transform" />
+              <div>
+                <span className="text-[10px] font-mono font-bold text-emerald-700 uppercase">
+                  PILLAR 03 · DIET GUIDE
+                </span>
+                <h3 className="text-base font-extrabold text-slate-900 font-display">
+                  Health Guide Plan
+                </h3>
+              </div>
+            </div>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Doctor-curated Hindi & English Indian diet charts for Heart/BP, Diabetes, Senior Joint Care, and Immunity.
+            </p>
+            <span className="text-xs font-bold text-emerald-700 inline-flex items-center gap-1">
+              <span>Open Health Guide Plan</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </span>
+          </Link>
+
+          <Link
+            to="/wellness"
+            className="group bg-white/90 hover:bg-white backdrop-blur-md border border-white rounded-3xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4"
+          >
+            <div className="flex items-center gap-3.5">
+              <LotusWellnessPillarIcon className="w-14 h-14 group-hover:scale-105 transition-transform" />
+              <div>
+                <span className="text-[10px] font-mono font-bold text-sky-700 uppercase">
+                  PILLAR 04 · MINDFULNESS
+                </span>
+                <h3 className="text-base font-extrabold text-slate-900 font-display">
+                  Yoga & Breathing
+                </h3>
+              </div>
+            </div>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Guided 10:12 Serene Meditation timer, 4-4-4 Anulom Vilom breathing coach, and 5-emoji daily mood tracker.
+            </p>
+            <span className="text-xs font-bold text-sky-700 inline-flex items-center gap-1">
+              <span>Start Guided Pranayama</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </span>
+          </Link>
+        </div>
+      </section>
+
       {/* SECTION 2: Featured Top Doctors & Clinic Discovery Preview (Matching Screenshot 2 Green/Teal Showcase Cards) */}
       <section className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200 pb-4">
@@ -1023,15 +1239,11 @@ export function VoiceHomePage() {
 
                   {primaryDoc && (
                     <div className="flex items-center gap-3.5">
-                      <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-xs border border-white/30 flex items-center justify-center text-white font-bold text-lg font-display shrink-0">
-                        {primaryDoc.name
-                          .replace('Dr.', '')
-                          .trim()
-                          .split(' ')
-                          .map((n) => n[0])
-                          .join('')
-                          .slice(0, 2)}
-                      </div>
+                      <DoctorAvatar
+                        name={primaryDoc.name}
+                        specialization={primaryDoc.specialization}
+                        size="lg"
+                      />
                       <div>
                         <div className="text-xs text-teal-100 font-medium">
                           {primaryDoc.specialization}

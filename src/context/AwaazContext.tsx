@@ -30,6 +30,10 @@ interface AwaazContextValue {
   user: AuthUser | null;
   loginUser: (token: string, user: AuthUser) => void;
   logoutUser: () => void;
+  isAuthModalOpen: boolean;
+  openAuthModal: (initialTab?: 'LOGIN' | 'REGISTER') => void;
+  closeAuthModal: () => void;
+  authModalInitialTab: 'LOGIN' | 'REGISTER';
   clinics: ClinicInfo[];
   appointments: AppointmentInfo[];
   loadingClinics: boolean;
@@ -49,9 +53,26 @@ interface AwaazContextValue {
 
 const AwaazContext = createContext<AwaazContextValue | undefined>(undefined);
 
+const STORAGE_TOKEN_KEY = 'awaaz_auth_token';
+const STORAGE_USER_KEY = 'awaaz_auth_user';
+
 export function AwaazProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguage] = useState<SupportedLanguage>('hi-IN');
-  const [user, setUser] = useState<AuthUser | null>(null);
+  const [user, setUser] = useState<AuthUser | null>(() => {
+    try {
+      const savedToken = localStorage.getItem(STORAGE_TOKEN_KEY);
+      const savedUser = localStorage.getItem(STORAGE_USER_KEY);
+      if (savedToken && savedUser) {
+        setAuthToken(savedToken);
+        return JSON.parse(savedUser) as AuthUser;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return null;
+  });
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
+  const [authModalInitialTab, setAuthModalInitialTab] = useState<'LOGIN' | 'REGISTER'>('LOGIN');
   const [clinics, setClinics] = useState<ClinicInfo[]>([]);
   const [appointments, setAppointments] = useState<AppointmentInfo[]>([]);
   const [loadingClinics, setLoadingClinics] = useState<boolean>(true);
@@ -60,11 +81,20 @@ export function AwaazProvider({ children }: { children: React.ReactNode }) {
     {
       id: 'welcome-turn',
       role: 'assistant',
-      text: 'नमस्ते! मैं आवाज़ (Awaaz) हूँ, आपका एआई स्वास्थ्य सहायक। डॉक्टर का अपॉइंटमेंट बुक करने के लिए माइक बटन दबाएं और अपनी भाषा में बोलें।',
+      text: 'नमस्ते! मैं आवाज़ (Awaaz) हूँ, आपका एआई स्वास्थ्य और वेलनेस सुपर ऐप। डॉक्टर अपॉइंटमेंट या हेल्थ गाइड के लिए माइक दबाएं और बोलें।',
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       language: 'hi-IN',
     },
   ]);
+
+  const openAuthModal = useCallback((initialTab: 'LOGIN' | 'REGISTER' = 'LOGIN') => {
+    setAuthModalInitialTab(initialTab);
+    setIsAuthModalOpen(true);
+  }, []);
+
+  const closeAuthModal = useCallback(() => {
+    setIsAuthModalOpen(false);
+  }, []);
 
   const refreshClinics = useCallback(
     async (filters?: {
@@ -106,6 +136,12 @@ export function AwaazProvider({ children }: { children: React.ReactNode }) {
   const loginUser = useCallback((token: string, loggedInUser: AuthUser) => {
     setAuthToken(token);
     setUser(loggedInUser);
+    try {
+      localStorage.setItem(STORAGE_TOKEN_KEY, token);
+      localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(loggedInUser));
+    } catch {
+      // Ignore storage errors
+    }
     if (loggedInUser.preferredLanguage) {
       setLanguage(loggedInUser.preferredLanguage);
     }
@@ -114,6 +150,12 @@ export function AwaazProvider({ children }: { children: React.ReactNode }) {
   const logoutUser = useCallback(() => {
     setAuthToken(null);
     setUser(null);
+    try {
+      localStorage.removeItem(STORAGE_TOKEN_KEY);
+      localStorage.removeItem(STORAGE_USER_KEY);
+    } catch {
+      // Ignore storage errors
+    }
   }, []);
 
   const appendVoiceTurn = useCallback(
@@ -153,6 +195,10 @@ export function AwaazProvider({ children }: { children: React.ReactNode }) {
         user,
         loginUser,
         logoutUser,
+        isAuthModalOpen,
+        openAuthModal,
+        closeAuthModal,
+        authModalInitialTab,
         clinics,
         appointments,
         loadingClinics,

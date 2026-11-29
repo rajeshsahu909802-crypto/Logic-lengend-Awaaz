@@ -10,7 +10,12 @@
   body {
     font-family: var(--font-body);
     color: #0F172A;
-    background-color: #F8FAFC;
+    background-color: #F4F7FB;
+    background-image:
+      radial-gradient(at 0% 0%, rgba(20, 184, 166, 0.07) 0px, transparent 45%),
+      radial-gradient(at 100% 0%, rgba(14, 165, 233, 0.08) 0px, transparent 45%),
+      radial-gradient(at 50% 100%, rgba(99, 102, 241, 0.05) 0px, transparent 50%);
+    background-attachment: fixed;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -25,14 +30,33 @@
 
 @keyframes voiceWave {
   0%, 100% {
-    transform: scaleY(0.25);
+    transform: scaleY(0.28);
   }
   50% {
     transform: scaleY(1);
   }
 }
 
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(1.32);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.32);
+    opacity: 0;
+  }
+}
+
 .animate-voice-wave {
-  animation: voiceWave 0.9s ease-in-out infinite;
+  animation: voiceWave 0.85s ease-in-out infinite;
   transform-origin: center;
+}
+
+.animate-pulse-ring {
+  animation: pulseRing 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
